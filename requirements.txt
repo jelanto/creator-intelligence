@@ -1,0 +1,14 @@
+Flask>=3.0
+python-dotenv>=1.0
+gunicorn>=22.0
+google-api-python-client>=2.120
+gspread>=6.0
+google-auth>=2.28
+textblob>=0.18
+vaderSentiment>=3.3.2
+pandas>=2.1
+numpy>=1.26
+matplotlib>=3.8
+seaborn>=0.13
+wordcloud>=1.9
+pytest>=8.0

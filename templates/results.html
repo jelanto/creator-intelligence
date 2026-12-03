@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Results{% endblock %}
+{% block heading %}Sentiment Results{% endblock %}
+{% block subheading %}{{ a.video_title }} · {{ a.n|num }} comments analysed · {{ a.analysed_at|date }}{% endblock %}
+{% block content %}
+<section class="video-strip card">
+  {% if a.thumbnail %}<img class="thumb" src="{{ a.thumbnail }}" alt="Thumbnail of {{ a.video_title }}">{% endif %}
+  <div class="video-meta">
+    <h2>{{ a.video_title }}</h2>
+    <p class="muted">{{ a.channel }} · Published {{ a.published }} · <a class="link" href="https://www.youtube.com/watch?v={{ a.video_id }}" target="_blank" rel="noopener">Open on YouTube ↗</a></p>
+    <div class="mini-stats">
+      <div><span>Views</span><strong>{{ a.views|num }}</strong></div>
+      <div><span>Likes</span><strong>{{ a.likes|num if a.likes != '' else 'Hidden' }}</strong></div>
+      <div><span>Comments</span><strong>{{ a.comments|num }}</strong></div>
+      <div><span>LVR</span><strong class="blue">{{ a.lvr|pct(2) if a.lvr != '' else '—' }}</strong></div>
+      <div><span>CVR</span><strong class="blue">{{ a.cvr|pct(2) if a.cvr != '' else '—' }}</strong></div>
+    </div>
+  </div>
+</section>
+
+<section class="grid-results">
+  <div class="card overall">
+    <div class="card-head"><h2>Overall sentiment</h2><span class="nss">NSS {{ '%+.0f'|format(a.nss|float) }}</span></div>
+    <p class="overall-label {{ a.overall|lower }}">{{ a.overall }}</p>
+    <div class="scale"><span style="--c:#d93a3a"></span><span style="--c:#f07a3c"></span><span style="--c:#f0b84c"></span><span style="--c:#7cc576"></span><span style="--c:#2f9e5b"></span>
+      <i class="marker" style="left: {{ marker }}%"></i></div>
+    <div class="scale-labels"><span>Negative</span><span>Positive</span></div>
+  </div>
+  <div class="card cls positive"><span class="dot green"></span><p>Positive</p><strong>{{ a.pos_pct|pct }}</strong><small>{{ a.pos_n|num }} comments · VADER</small></div>
+  <div class="card cls neutral"><span class="dot gray"></span><p>Neutral</p><strong>{{ a.neu_pct|pct }}</strong><small>{{ a.neu_n|num }} comments · VADER</small></div>
+  <div class="card cls negative"><span class="dot red"></span><p>Negative</p><strong>{{ a.neg_pct|pct }}</strong><small>{{ a.neg_n|num }} comments · VADER</small></div>
+</section>
+
+<section class="grid-3">
+  <div class="card"><h2>Sentiment distribution</h2>
+    <img class="chart" src="data:image/png;base64,{{ imgs.donut }}" alt="Donut chart: {{ a.pos_pct }}% positive, {{ a.neu_pct }}% neutral, {{ a.neg_pct }}% negative">
+    <div class="legend"><span><i class="dot green"></i>Positive</span><span><i class="dot gray"></i>Neutral</span><span><i class="dot red"></i>Negative</span></div>
+  </div>
+  <div class="card"><div class="card-head"><h2>TextBlob vs VADER</h2><span class="kappa">κ = {{ '%.2f'|format(a.kappa|float) }}</span></div>
+    <img class="chart" src="data:image/png;base64,{{ imgs.bars }}" alt="Bar chart comparing TextBlob and VADER class shares">
+    <p class="muted small">The analyzers agree on {{ a.agreement_pct|pct }} of comments — <strong>{{ a.kappa_strength|lower }}</strong> agreement (Landis &amp; Koch).</p>
+  </div>
+  <div class="card"><h2>Frequent words</h2>
+    {% if imgs.cloud %}<img class="chart" src="data:image/png;base64,{{ imgs.cloud }}" alt="Word cloud of the most frequent words in the comments">{% endif %}
+    <div class="chips">{% for w, c in words %}<span class="chip">{{ w }} <small>{{ c }}</small></span>{% endfor %}</div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Detailed scores</h2>
+  <table class="table compact">
+    <thead><tr><th>Measure</th><th>Value</th><th>What it means</th></tr></thead>
+    <tbody>
+      <tr><td>Mean VADER compound</td><td>{{ '%.3f'|format(a.mean_compound|float) }}</td><td>−1 (very negative) to +1 (very positive)</td></tr>
+      <tr><td>Mean TextBlob polarity</td><td>{{ '%.3f'|format(a.mean_polarity|float) }}</td><td>−1 to +1</td></tr>
+      <tr><td>Mean subjectivity</td><td>{{ '%.3f'|format(a.mean_subjectivity|float) }}</td><td>0 (factual) to 1 (opinion)</td></tr>
+      <tr><td>Hybrid score</td><td>{{ '%.3f'|format(a.mean_hybrid|float) }}</td><td>Average of TextBlob and VADER</td></tr>
+      <tr><td>Net sentiment score</td><td>{{ '%+.1f'|format(a.nss|float) }}</td><td>Positive % − Negative %</td></tr>
+      <tr><td>Observed agreement / κ</td><td>{{ a.agreement_pct|pct }} / {{ '%.3f'|format(a.kappa|float) }}</td><td>How often the two tools give the same label</td></tr>
+    </tbody>
+  </table>
+</section>
+<div class="actions"><a class="btn ghost" href="{{ url_for('history') }}">← Back to history</a><a class="btn red" href="{{ url_for('analyze') }}">Analyze another video</a></div>
+{% endblock %}

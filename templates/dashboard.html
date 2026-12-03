@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Welcome back, {{ user.full_name.split(' ')[0] }}!{% endblock %}
+{% block subheading %}Understand how your audience really feels about your videos{% endblock %}
+{% block content %}
+<section class="stats">
+  <div class="card stat"><span class="dot blue"></span><p class="label">Total analyses</p><p class="value">{{ stats.total }}</p></div>
+  <div class="card stat"><span class="dot purple"></span><p class="label">Comments analysed</p><p class="value">{{ stats.comments|num }}</p><p class="note">up to 1,000 per video</p></div>
+  <div class="card stat"><span class="dot green"></span><p class="label">Avg. positive share</p><p class="value">{{ stats.avg_pos|pct if stats.avg_pos is not none else '—' }}</p><p class="note green">VADER labels</p></div>
+  <div class="card stat"><span class="dot orange"></span><p class="label">Avg. agreement (κ)</p><p class="value">{{ '%.2f'|format(stats.avg_kappa) if stats.avg_kappa is not none else '—' }}</p><p class="note orange">{{ stats.kappa_label }}</p></div>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <h2>Positive share over recent analyses</h2>
+    {% if trend %}<img class="chart" src="data:image/png;base64,{{ trend }}" alt="Line chart of the positive comment share across your recent analyses">
+    {% else %}<div class="empty">Run at least two analyses to see your trend here.</div>{% endif %}
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Recent analyses</h2><a href="{{ url_for('history') }}" class="link">View all →</a></div>
+    {% if recent %}
+    <ul class="recent">
+      {% for r in recent %}
+      <li>
+        <a href="{{ url_for('results', analysis_id=r.analysis_id) }}">
+          <span class="yt">▶</span>
+          <span class="meta"><strong>{{ r.video_title }}</strong><small>{{ r.analysed_at|date }} · {{ r.n|num }} comments</small></span>
+          <span class="badge {{ r.overall|lower }}">{{ r.overall }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty">No analyses yet.<br><a class="btn primary" href="{{ url_for('analyze') }}">Analyze your first video</a></div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="card cta">
+  <div><h2>Turn YouTube comments into clear insights</h2><p class="muted">Paste any public video link to see what viewers really think.</p></div>
+  <a class="btn red" href="{{ url_for('analyze') }}">▶ Analyze a Video</a>
+</section>
+{% endblock %}

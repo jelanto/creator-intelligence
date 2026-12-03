@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Analyze Video{% endblock %}
+{% block heading %}Analyze a YouTube Video{% endblock %}
+{% block subheading %}Paste a video link to analyse its comments and engagement{% endblock %}
+{% block content %}
+<section class="card">
+  <form method="post" class="analyze-form" data-loading-form>
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <label for="url" class="sr-only">YouTube video link</label>
+    <input id="url" name="url" type="url" required value="{{ url }}" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off">
+    <button class="btn red" type="submit">Analyze Video</button>
+  </form>
+  <p class="muted small">Fetches up to {{ max_comments|num }} public comments live from the YouTube Data API. Larger videos take around 20–30 seconds.</p>
+</section>
+
+<section class="card how">
+  <h2>What happens when you click Analyze</h2>
+  <ol class="steps">
+    <li><strong>Collect</strong><span>Video details, statistics and comments are fetched from YouTube.</span></li>
+    <li><strong>Clean</strong><span>Links, timestamps and duplicates are removed; emojis and emphasis are kept.</span></li>
+    <li><strong>Score</strong><span>Every comment is scored by TextBlob and by VADER.</span></li>
+    <li><strong>Compare</strong><span>Agreement between the two analyzers is measured with Cohen’s kappa.</span></li>
+    <li><strong>Engagement</strong><span>Like-to-view and comment-to-view ratios put the video in context.</span></li>
+  </ol>
+</section>
+
+<div class="loading" id="loading" hidden>
+  <div class="loading-box"><div class="spinner"></div><p><strong>Analysing comments…</strong></p><p class="muted small">Fetching data and scoring each comment. Please keep this page open.</p></div>
+</div>
+{% endblock %}

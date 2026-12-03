@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Sign in{% endblock %} · Creator Intelligence</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/logo.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-body">
+  <div class="auth-wrap">
+    <section class="auth-hero">
+      <div class="brand big"><img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="44" height="44"><span>Creator Intelligence</span></div>
+      <h2>Understand how your audience really feels.</h2>
+      <p>Paste a YouTube link and see the sentiment of its comments next to its engagement, analysed with TextBlob and VADER.</p>
+      <ul class="hero-points">
+        <li>Up to 1,000 comments per video, fetched live</li>
+        <li>Two analyzers, with their agreement shown as Cohen’s kappa</li>
+        <li>Like-to-view and comment-to-view ratios</li>
+      </ul>
+    </section>
+    <section class="auth-card">
+      {% with msgs = get_flashed_messages(with_categories=true) %}
+        {% if msgs %}{% for cat, m in msgs %}<div class="flash {{ cat }}" role="status">{{ m }}</div>{% endfor %}{% endif %}
+      {% endwith %}
+      {% block card %}{% endblock %}
+    </section>
+  </div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

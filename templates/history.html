@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Analysis History{% endblock %}
+{% block heading %}Analysis History{% endblock %}
+{% block subheading %}Your previous analyses, saved to Google Sheets{% endblock %}
+{% block content %}
+<section class="card">
+  <form class="search" method="get">
+    <label for="q" class="sr-only">Search by video or channel</label>
+    <input id="q" name="q" value="{{ q }}" placeholder="Search by video or channel…" data-filter-table="hist">
+  </form>
+  {% if rows %}
+  <div class="table-wrap">
+  <table class="table" id="hist">
+    <thead><tr><th>#</th><th>Video</th><th>Date</th><th>Comments</th><th>Positive</th><th>LVR</th><th>κ</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td class="muted">{{ loop.index }}</td>
+        <td class="video-cell"><span class="yt">▶</span><span><strong>{{ r.video_title }}</strong><small>{{ r.channel }}</small></span></td>
+        <td>{{ r.analysed_at|date }}</td>
+        <td>{{ r.n|num }}</td>
+        <td><span class="badge {{ 'positive' if r.pos_pct|float >= 50 else ('mixed' if r.pos_pct|float >= 35 else 'negative') }}">{{ r.pos_pct|pct }}</span></td>
+        <td>{{ r.lvr|pct(2) if r.lvr != '' else '—' }}</td>
+        <td>{{ '%.2f'|format(r.kappa|float) }}</td>
+        <td><a class="btn small primary" href="{{ url_for('results', analysis_id=r.analysis_id) }}">View</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <div class="empty">{% if q %}No analyses match “{{ q }}”.{% else %}No analyses yet. <a class="link" href="{{ url_for('analyze') }}">Analyze a video</a>{% endif %}</div>
+  {% endif %}
+</section>
+{% endblock %}

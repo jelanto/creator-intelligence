@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Creator Intelligence{% endblock %} · Creator Intelligence</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/logo.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}">
+      <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="36" height="36">
+      <span>Creator<br>Intelligence</span>
+    </a>
+    <nav>
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if active=='dashboard' }}"><span class="ico">⌂</span>Dashboard</a>
+      <a href="{{ url_for('analyze') }}" class="{{ 'active' if active=='analyze' }}"><span class="ico">▶</span>Analyze Video</a>
+      <a href="{{ url_for('history') }}" class="{{ 'active' if active=='history' }}"><span class="ico">↺</span>Analysis History</a>
+      <a href="{{ url_for('profile') }}" class="{{ 'active' if active=='profile' }}"><span class="ico">◉</span>Profile</a>
+    </nav>
+    <div class="sidebar-foot">
+      <a href="{{ url_for('logout') }}"><span class="ico">⇥</span>Logout</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="menu-btn" type="button" aria-label="Open menu" data-toggle-sidebar>☰</button>
+      <div>
+        <h1>{% block heading %}{% endblock %}</h1>
+        <p class="sub">{% block subheading %}{% endblock %}</p>
+      </div>
+      {% if user %}
+      <div class="user-chip">
+        <span class="name">{{ user.full_name }}</span>
+        <span class="avatar">{{ user.full_name[:1]|upper }}{{ (user.full_name.split(' ')[1][:1] if ' ' in user.full_name else '')|upper }}</span>
+      </div>
+      {% endif %}
+    </header>
+
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% if msgs %}<div class="flashes">{% for cat, m in msgs %}<div class="flash {{ cat }}" role="status">{{ m }}</div>{% endfor %}</div>{% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

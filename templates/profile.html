@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block heading %}Profile{% endblock %}
+{% block subheading %}Your account details{% endblock %}
+{% block content %}
+<section class="card profile">
+  <span class="avatar big">{{ user.full_name[:1]|upper }}</span>
+  <dl>
+    <dt>Name</dt><dd>{{ user.full_name }}</dd>
+    <dt>Email</dt><dd>{{ user.email }}</dd>
+    <dt>Member since</dt><dd>{{ user.created_at|date }}</dd>
+    <dt>Last sign-in</dt><dd>{{ user.last_login|date }}</dd>
+    <dt>Analyses run</dt><dd>{{ count }}</dd>
+  </dl>
+  <a class="btn ghost" href="{{ url_for('logout') }}">Sign out</a>
+</section>
+{% endblock %}
