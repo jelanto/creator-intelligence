@@ -4,7 +4,7 @@ services:
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn app:app --workers 2 --timeout 120
+    startCommand: gunicorn app:app --workers 1 --timeout 120
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9
@@ -17,6 +17,16 @@ services:
       - key: MAIL_USER
         sync: false
       - key: MAIL_APP_PASSWORD
+        sync: false
+      - key: GMAIL_CLIENT_ID
+        sync: false
+      - key: GMAIL_CLIENT_SECRET
+        sync: false
+      - key: GMAIL_REFRESH_TOKEN
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_SENDER_EMAIL
         sync: false
       - key: GOOGLE_SHEET_ID
         sync: false

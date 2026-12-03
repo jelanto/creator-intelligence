@@ -49,7 +49,11 @@ def issue_otp(storage, config, email: str, purpose: str) -> bool:
         "created_at": iso(created), "expires_at": iso(created + timedelta(minutes=config["OTP_TTL_MINUTES"])),
         "attempts": 0, "is_used": "false",
     })
-    return send_otp_email(config, email, code, config["OTP_TTL_MINUTES"])
+    try:
+        return send_otp_email(config, email, code, config["OTP_TTL_MINUTES"])
+    except Exception as err:  # network block, wrong key, unverified sender ...
+        print(f"[MAIL ERROR] {type(err).__name__}: {err}", flush=True)
+        raise AuthError("We could not send the code email right now. Please try again in a minute.")
 
 
 def verify_otp(storage, config, email: str, purpose: str, code: str) -> None:
