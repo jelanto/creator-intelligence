@@ -27,7 +27,7 @@ def fake_analyzers(monkeypatch):
 def app(tmp_path, fake_analyzers):
     from app import create_app
     application = create_app({"TESTING": True, "SECRET_KEY": "test", "GOOGLE_SHEET_ID": "",
-                              "MAIL_USER": "", "YOUTUBE_API_KEY": "test-key", "OTP_RESEND_SECONDS": 0})
+                              "GMAIL_SENDER": "", "GMAIL_CLIENT_ID": "", "GMAIL_CLIENT_SECRET": "", "GMAIL_REFRESH_TOKEN": "", "YOUTUBE_API_KEY": "test-key", "OTP_RESEND_SECONDS": 0})
     from ci.storage import LocalStorage
     application.storage = LocalStorage(str(tmp_path / "db.json"))
     return application

@@ -91,3 +91,4 @@ def test_other_users_results_are_hidden(app, capsys, monkeypatch):
     rid = r.headers["Location"].rsplit("/", 1)[-1]
     b = app.test_client(); register(b, capsys, "b@example.com")
     assert b.get(f"/results/{rid}").status_code == 404
+

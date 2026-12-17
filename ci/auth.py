@@ -34,7 +34,7 @@ def _latest(storage, email, purpose):
 
 
 def issue_otp(storage, config, email: str, purpose: str) -> bool:
-    """Create, store and email a new OTP. Returns True if an email was sent."""
+    """Create, store and email a new OTP. Returns True if an email was sent (False in local dev mode)."""
     email = email.lower()
     last = _latest(storage, email, purpose)
     if last and str(last.get("is_used")).lower() != "true":
@@ -51,8 +51,8 @@ def issue_otp(storage, config, email: str, purpose: str) -> bool:
     })
     try:
         return send_otp_email(config, email, code, config["OTP_TTL_MINUTES"])
-    except Exception as err:  # network block, wrong key, unverified sender ...
-        print(f"[MAIL ERROR] {type(err).__name__}: {err}", flush=True)
+    except Exception as err:  # MailError carries a plain-English reason for the logs
+        print(f"[MAIL ERROR] {err}", flush=True)
         raise AuthError("We could not send the code email right now. Please try again in a minute.")
 
 

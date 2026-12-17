@@ -14,19 +14,13 @@ services:
         value: "true"
       - key: YOUTUBE_API_KEY
         sync: false
-      - key: MAIL_USER
-        sync: false
-      - key: MAIL_APP_PASSWORD
+      - key: GMAIL_SENDER
         sync: false
       - key: GMAIL_CLIENT_ID
         sync: false
       - key: GMAIL_CLIENT_SECRET
         sync: false
       - key: GMAIL_REFRESH_TOKEN
-        sync: false
-      - key: BREVO_API_KEY
-        sync: false
-      - key: MAIL_SENDER_EMAIL
         sync: false
       - key: GOOGLE_SHEET_ID
         sync: false

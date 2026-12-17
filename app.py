@@ -13,6 +13,7 @@ from ci.auth import AuthError, issue_otp, iso, now, verify_otp
 from ci.metrics import kappa_strength
 from ci.pipeline import AnalysisError, run_analysis
 from ci.storage import make_storage
+from ci import mailer
 
 
 def create_app(config_overrides=None):
@@ -21,6 +22,11 @@ def create_app(config_overrides=None):
     if config_overrides:
         app.config.update(config_overrides)
     app.storage = make_storage(app.config, app.instance_path)
+    if mailer.is_configured(app.config):
+        print(f"[MAIL] OTP emails will be sent with the Gmail API as {mailer.clean(app.config['GMAIL_SENDER'])}", flush=True)
+    else:
+        missing = [k for k, v in mailer.settings(app.config).items() if not v]
+        print(f"[MAIL] Gmail not configured (missing: {', '.join(missing)}). Codes are printed in the log.", flush=True)
 
     # ------------------------------------------------------------------ helpers
     def login_required(view):

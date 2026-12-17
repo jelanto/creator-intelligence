@@ -16,15 +16,12 @@ class Config:
     YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY", "")
     MAX_COMMENTS = int(os.getenv("MAX_COMMENTS", "1000"))
 
-    # Gmail SMTP (use a Google "App password", not your normal password)
-    MAIL_USER = os.getenv("MAIL_USER", "")
-    MAIL_APP_PASSWORD = os.getenv("MAIL_APP_PASSWORD", "")
-    MAIL_SENDER_NAME = os.getenv("MAIL_SENDER_NAME", "Creator Intelligence")
-    GMAIL_CLIENT_ID = os.getenv("GMAIL_CLIENT_ID", "")          # Gmail API (HTTPS) - works on Render
+    # OTP email through the Gmail API (HTTPS). Run "py setup_gmail.py" once to fill these in.
+    GMAIL_SENDER = os.getenv("GMAIL_SENDER", "")
+    GMAIL_CLIENT_ID = os.getenv("GMAIL_CLIENT_ID", "")
     GMAIL_CLIENT_SECRET = os.getenv("GMAIL_CLIENT_SECRET", "")
     GMAIL_REFRESH_TOKEN = os.getenv("GMAIL_REFRESH_TOKEN", "")
-    BREVO_API_KEY = os.getenv("BREVO_API_KEY", "")          # needed on Render free plan (SMTP blocked)
-    MAIL_SENDER_EMAIL = os.getenv("MAIL_SENDER_EMAIL", "")  # sender verified in Brevo
+    MAIL_SENDER_NAME = os.getenv("MAIL_SENDER_NAME", "Creator Intelligence")
 
     # OTP settings
     OTP_TTL_MINUTES = int(os.getenv("OTP_TTL_MINUTES", "5"))

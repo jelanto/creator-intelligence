@@ -10,7 +10,7 @@ Sentiment and engagement analysis of YouTube comments. Paste a video link and th
 5. computes the **like-to-view (LVR)** and **comment-to-view (CVR)** ratios
 6. shows charts (Matplotlib / Seaborn) and a word cloud, and saves the result to **Google Sheets**
 
-Sign-in uses a one-time password emailed through **Gmail SMTP**. Only a hash of each code is stored; codes
+Sign-in uses a one-time password emailed through the **Gmail API**. Only a hash of each code is stored; codes
 expire after 5 minutes, work once, and lock after 5 wrong attempts.
 
 ## Project structure
@@ -28,7 +28,7 @@ creator-intelligence/
 │   ├── charts.py        Donut, comparison bars, word cloud, trend line (base64 PNG)
 │   ├── storage.py       Google Sheets storage (USERS, OTP_LOG, ANALYSIS_HISTORY) + local fallback
 │   ├── auth.py          OTP generation, hashing and verification
-│   └── mailer.py        Gmail SMTP email (prints the code in dev mode)
+│   └── mailer.py        OTP email via the Gmail API (prints the code in dev mode)
 ├── templates/           Jinja2 HTML pages
 ├── static/              CSS, JavaScript, logo
 ├── tests/               pytest unit and integration tests
@@ -47,7 +47,7 @@ cp .env.example .env          # then put your YOUTUBE_API_KEY in .env
 python app.py                 # open http://127.0.0.1:5000
 ```
 
-With `MAIL_USER` and `GOOGLE_SHEET_ID` left empty, the app runs in **development mode**: the OTP is printed
+With the `GMAIL_` values and `GOOGLE_SHEET_ID` left empty, the app runs in **development mode**: the OTP is printed
 in the terminal and data is saved to `instance/local_db.json`. Only the YouTube API key is required.
 
 Run the tests (they don't need any API keys):
@@ -65,10 +65,17 @@ python -m pytest -q
 
 The default quota is 10,000 units per day. One analysis of 1,000 comments uses about 11 units.
 
-### 2. Gmail for OTP emails
-1. Turn on **2-Step Verification** for the Gmail account.
-2. Create an **App password** at <https://myaccount.google.com/apppasswords>.
-3. Set `MAIL_USER` (the Gmail address) and `MAIL_APP_PASSWORD` (the 16-character app password).
+### 2. Gmail for OTP emails (Gmail API, works locally and on Render)
+1. In the same Google Cloud project: **APIs & Services → Library →** enable **Gmail API**.
+2. **Google Auth Platform → Branding:** fill in the app name and your email.
+3. **Audience:** User type *External*, then click **Publish app** (in *Testing* mode Google
+   expires the token after 7 days, which breaks sign-in).
+4. **Clients → Create client → Desktop app.** Download the JSON (`client_secret_....json`) into
+   this folder. It is in `.gitignore`; never commit it.
+5. Run `py setup_gmail.py`. Sign in with the Gmail account that sends the codes. If Google says
+   the app is not verified, click **Advanced → Go to …** (it is your own app) and allow sending email.
+   The script sends a test email and saves the four `GMAIL_` values in `.env`.
+6. Any time later, `py setup_gmail.py --test someone@example.com` checks that sending still works.
 
 ### 3. Google Sheets storage
 1. In the same Google Cloud project, enable the **Google Sheets API**.
@@ -83,8 +90,10 @@ The app creates the `USERS`, `OTP_LOG` and `ANALYSIS_HISTORY` tabs with their he
 ## Deploy on Render
 1. Push the project to GitHub (without `.env` or `credentials.json`).
 2. On <https://render.com> choose **New → Blueprint** and select the repository; `render.yaml` sets everything up.
-3. Fill in the environment variables: `YOUTUBE_API_KEY`, `MAIL_USER`, `MAIL_APP_PASSWORD`, `GOOGLE_SHEET_ID`,
-   and `GOOGLE_CREDENTIALS` (paste the whole service-account JSON as one line).
+3. Fill in the environment variables: `YOUTUBE_API_KEY`, the four `GMAIL_` lines from your `.env`,
+   `GOOGLE_SHEET_ID`, and `GOOGLE_CREDENTIALS` (paste the whole service-account JSON as one line).
+4. After deploying, the log shows `[MAIL] OTP emails will be sent with the Gmail API as ...`.
+   If sending ever fails, the log line starting with `[MAIL ERROR]` says why and how to fix it.
 
 The free instance sleeps when idle, so the first visit after a while takes up to a minute to load.
 

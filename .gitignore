@@ -8,3 +8,6 @@ __pycache__/
 venv/
 .pytest_cache/
 .DS_Store
+
+# Google OAuth client file (contains a secret)
+client_secret*.json
